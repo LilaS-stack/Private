@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 $RepoDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $LogFile = Join-Path $RepoDir "sync.log"
 $TargetRoot = Join-Path $env:USERPROFILE ".gemini\config\skills"
-$Skills = @("video-shooting-craft", "video-editing-craft")
+$Skills = @("video-shooting-craft", "video-editing-craft", "video-color-craft")
 
 function Write-Log([string]$Message) {
     $line = "[{0}] {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $Message
