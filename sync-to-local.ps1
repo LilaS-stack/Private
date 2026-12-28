@@ -1,38 +1,56 @@
 $ErrorActionPreference = "Stop"
 
 $RepoDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$LogFile = Join-Path $RepoDir "sync.log"
 $TargetRoot = Join-Path $env:USERPROFILE ".gemini\config\skills"
 $Skills = @("video-shooting-craft", "video-editing-craft")
 
-# Detect active Windows system proxy (handles dynamic proxy ports cleanly)
-$gitProxyArgs = @()
-try {
-    $inet = Get-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue
-    if ($inet -and $inet.ProxyEnable -eq 1 -and $inet.ProxyServer) {
-        $proxy = $inet.ProxyServer
-        if ($proxy -notmatch '^[a-zA-Z]+://') {
-            $proxy = "http://$proxy"
-        }
-        $gitProxyArgs = @("-c", "http.proxy=$proxy", "-c", "https.proxy=$proxy")
-    } else {
-        $gitProxyArgs = @("-c", "http.proxy=", "-c", "https.proxy=")
-    }
-} catch {
-    # Fallback to git's configured proxy settings
+function Write-Log([string]$Message) {
+    $line = "[{0}] {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $Message
+    Write-Host $line
+    Add-Content -Path $LogFile -Value $line -Encoding UTF8
 }
 
-Write-Host "[1/2] Pulling latest updates from GitHub..."
+function Get-GitProxyArgs {
+    try {
+        $inet = Get-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue
+        if ($inet -and $inet.ProxyEnable -eq 1 -and $inet.ProxyServer) {
+            $proxy = $inet.ProxyServer
+            if ($proxy -notmatch '^[a-zA-Z]+://') {
+                $proxy = "http://$proxy"
+            }
+            return @("-c", "http.proxy=$proxy", "-c", "https.proxy=$proxy")
+        }
+        return @("-c", "http.proxy=", "-c", "https.proxy=")
+    } catch {
+        return @()
+    }
+}
+
+Write-Log "Starting sync for video-craft-skills..."
 Push-Location $RepoDir
 try {
-    & git @gitProxyArgs pull --ff-only
-    if ($LASTEXITCODE -ne 0) {
-        throw "git pull failed with exit code $LASTEXITCODE"
+    $pulled = $false
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        $gitProxyArgs = Get-GitProxyArgs
+        $output = & git @gitProxyArgs pull --ff-only 2>&1
+        if ($LASTEXITCODE -eq 0) {
+            Write-Log ("git pull succeeded (attempt {0}): {1}" -f $attempt, ($output -join " | "))
+            $pulled = $true
+            break
+        }
+        Write-Log ("git pull attempt {0} failed: {1}" -f $attempt, ($output -join " | "))
+        if ($attempt -lt 3) {
+            Start-Sleep -Seconds 15
+        }
+    }
+    if (-not $pulled) {
+        throw "git pull failed after 3 attempts"
     }
 } finally {
     Pop-Location
 }
 
-Write-Host "[2/2] Syncing skills to $TargetRoot..."
 foreach ($skill in $Skills) {
     $src = Join-Path $RepoDir "skills\$skill"
     $dst = Join-Path $TargetRoot $skill
@@ -44,7 +62,7 @@ foreach ($skill in $Skills) {
     if ($LASTEXITCODE -ge 8) {
         throw "robocopy failed for $skill with exit code $LASTEXITCODE"
     }
-    Write-Host "  Synced $skill"
+    Write-Log "Synced $skill -> $dst"
 }
 
-Write-Host "Done! Local skills are up to date."
+Write-Log "Sync complete."
