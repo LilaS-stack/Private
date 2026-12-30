@@ -10,3 +10,4 @@
 | 2026-12-28（实片复盘） | 《星星火》反校园欺凌预告片调色复盘与精修 | 电影微电影 / 逆光人像 | 逆光 HLG 人像调色铁律：提暗部保中性微暖肤色，严禁在阴影/中间调大比例减红加蓝导致面部发青发黑；抽帧必查逆光人脸帧 | `audio-color-typography.md` |
 | 2026-12-28（实片二轮） | 《星星火》v3 全片色调统一与克隆配音通透化 | 电影微电影 / 色彩匹配 / 配音混音 | 以单帧参考色卡（暗部青绿+中/高光暖金琥珀）定量锚定全片跨机位统一调色；声音克隆参考音严禁 6–7kHz 低通截断或过重降噪，需保留全频空气感并做 260Hz 去闷 + 3.5k/7kHz 提亮 | `audio-color-typography.md` |
 | 2026-12-28（预告片专项） | 影视飓风 × 大波浪《用2分钟把你“骗”进电影院？预告片到底怎么剪》(`17:03`) | 影视剧风电影预告片 | 预告片导演思维（非正片缩略版）、非线性冷开场钩子、一气呵成体感压缩、金句锚定（克制4–6句非全文朗诵）、《小丑》式心理加速闪切与静音断崖反转、Boom/Riser/Heartbeat/Hit 电影声音设计、字卡重锤与片名后彩蛋 Button | `styles-movie-trailer.md`, `SKILL.md`, `daily-video-craft-learning` |
+| 2026-12-30（每日自动巡检） | Hayden Hillier-Smith 留存率剪辑与 Gawx Art 风格化高审美快剪拆解 | 通用视听 / 商业艺术快剪 | 视线引导隐形切（Eye Trace）同坐标焦点衔接、Sound-First 前置声音思维与留存掉点“模式打破（Pattern Break）”；Gawx Art“每动必有声”微观 Foley、古典/爵士+Electro-Funk 非典型曲风及奶黑/柔和滚降曲线 | `audio-color-typography.md`, `styles-commercial-montage.md` |
