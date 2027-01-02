@@ -70,3 +70,24 @@
   - **`Saturation Knee` 设为 `0.80–0.90`**（仅针对最后 10%–20% 即将溢出的高饱和边缘启动压缩，保留正常区域色彩厚度）；**`Saturation Max` 保持 `1.0`**，并在矢量示波器确认外圈迹线退回安全靶框内而不至于变成惨白。
   - 必要时在自定义曲线打开 **`Soft Clip`**，让溢色单通道边缘平滑滚降而非生硬断层。
 
+---
+
+## 六、False Color 曝光定标与 Bottom 15% 暗部精细对齐（Darren Mostyn 工作流）
+
+1. **False Color（伪色）先定曝光区间**：
+   - 在调节任何色彩轮之前，先挂接临时 False Color（如达芬奇内置或 Flanders 预设）：正常人像面部主体大面落在 **`35–50 IRE`**，受光面部高光落在 **`55–65 IRE`**（避免皮肤亮部顶过 70 IRE 出现蜡质反光）；常见相机 18% 中灰基准参考：`Fujifilm F-Log2` 约 `38.4–39.1 IRE`（黑位 ~`3.5 IRE`）、`Sony S-Log3` 约 `41 IRE`。
+2. **Bottom 15% 暗部信号对齐**：
+   - 常规 RGB Parade 竖向压缩时极暗处的轻微偏绿/偏青不易发现；建议在示波器设置或外置示波器中**放大底部 `0–15%` 暗部区间**，用 `Log Shadows` 或 `Linear Gain` 先把三通道底线拉成一条平直中性黑基线，再推风格化阴影染色。
+
+---
+
+## 七、跨设备与平台“Gamma Shift（伽马漂移）”交付解法（2027-01-02 增补）
+
+- **为什么 Resolve 里调好、导出到 QuickTime / B站 / 手机却发灰变淡？**
+  - macOS 默认显示器系统（ColorSync）按明亮环境设计，对普通 `Rec.709` 视频按 **`~1.961` 解码伽马**显示，而暗房调色标准是 **`Gamma 2.4`（BT.1886）**，网页/日间桌面是 **`Gamma 2.2`**；加之 Resolve 在 `Output Gamma = Gamma 2.4` 时会给文件打上 **`1-2-1`** 标签（`2` 为未指定），导致不同播放器各猜各的伽马。
+- **不踩坑的三步交付定标法（Cullen Kelly 2026 实战共识）**：
+  1. **选定唯一目标环境**：院线/暗室监看坚持 `Rec.709 / Gamma 2.4`；若成片**纯面向 YouTube / B站 / 抖音 / 手机浏览器**，在明亮审片室将 Output CST/项目输出设为 `Gamma 2.2`（或保持 `2.4` 制作，仅在最终输出节点末尾加一级 `Gamma 2.4 → 2.2` 转换）。
+  2. **修正 NCLC 元数据标签为 `1-1-1`**：交付面板（Deliver → Advanced Settings）中将 Color Space Tag 设为 `Rec.709`、Gamma Tag 设为 **`Rec.709`**（或项目输出选 `Rec.709 (Scene)` 并勾选 `Same as Timeline`），确保文件写入标准的 **`1-1-1`** 标签，避免网页端剥离或误读 `1-2-1`。
+  3. **Mac 审片模式铁律**：MacBook Pro 用户可在系统显示预设选 **`HDTV Video (BT.709-BT.1886, 100 nits)`** 并勾选 Resolve 偏好设置的 `Use Mac Display Color Profiles for Viewers`；**严禁为“让 QuickTime 看起来一样”而盲目全片输出 `Rec.709-A`**，否则 Windows 与安卓手机观众看到的成片会严重偏暗死黑。
+
+
